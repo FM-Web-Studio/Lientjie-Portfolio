@@ -4,7 +4,7 @@ import { flushSync } from 'react-dom'
 const ThemeContext = createContext(null)
 const STORAGE_KEY = 'lm-theme'
 
-// Kept in sync with the inline script in index.html: same key, same default.
+// Kept in sync with public/theme.js (runs before first paint): same key, same default.
 function getInitial() {
   if (typeof window === 'undefined') return 'dark'
   try {

@@ -9,7 +9,7 @@ export const SITE_URL = 'https://lientjie-portfolio.web.app'
 export const SITE_NAME = 'Lientjie Meiring'
 const HOME_TITLE = `${SITE_NAME} · Architecture`
 
-// Hosting caches images, so a changed preview image needs a NEW file name.
+// Browsers cache images for a day and link-preview apps for much longer, so a changed preview image needs a NEW file name.
 export const SHARE_IMAGE = '/og/share.jpg'
 export const SHARE_ALT = 'Lientjie Meiring\'s monogram beside her name, architecture student and designer at the University of Johannesburg'
 

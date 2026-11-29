@@ -2,8 +2,10 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
     <link rel="icon" type="image/png" sizes="96x96" href="/logo-96.v2.png" />
-    <link rel="apple-touch-icon" sizes="192x192" href="/logo-192.v2.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.json" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="Lientjie Meiring - Architecture Student & Designer, University of Johannesburg" />
     <title>Lientjie Meiring · Architecture</title>
@@ -13,21 +15,8 @@
     <meta name="theme-color" content="#121212" media="(prefers-color-scheme: dark)" />
     <meta name="theme-color" content="#E6E6E6" media="(prefers-color-scheme: light)" />
 
-    <!-- Sets the theme before first paint, so there is no flash. Same key and default as hooks/useTheme.jsx. -->
-    <script>
-      (function () {
-        try {
-          var saved = localStorage.getItem('lm-theme')
-          var theme = (saved === 'light' || saved === 'dark')
-            ? saved
-            : (window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark')
-          document.documentElement.setAttribute('data-theme', theme)
-        } catch (e) {
-          /* Private mode can block localStorage; dark is the default. */
-          document.documentElement.setAttribute('data-theme', 'dark')
-        }
-      })()
-    </script>
+    <!-- Sets the theme before first paint, so there is no flash. Blocking on purpose. -->
+    <script src="/theme.js"></script>
 
     <!-- Fonts as a plain <link>, so the browser fetches them alongside the HTML. -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />

@@ -211,7 +211,8 @@ const makeHandler = (configKey) => async (event) => {
   }
 };
 
-const opts = (document) => ({ document, region: REGION, secrets: [SMTP_PASSWORD], maxInstances: 5 });
+// Low caps on purpose: a flood of documents can never fan out into many instances or long bills.
+const opts = (document) => ({ document, region: REGION, secrets: [SMTP_PASSWORD], maxInstances: 5, timeoutSeconds: 60, memory: '256MiB' });
 
 exports.onPortfolioMessage = onDocumentCreated(opts('portfolio_messages/{id}'), makeHandler('portfolio_messages'));
 exports.onPetsittingMessage = onDocumentCreated(opts('petsitting_messages/{id}'), makeHandler('petsitting_messages'));
@@ -227,13 +228,19 @@ const DAY = 24 * 60 * 60 * 1000;
 // Keep in step with the retention the privacy policies promise.
 const KEEP_DAYS = 365;
 const MIN_FILL_MS = 3000;
-const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+// No spaces, commas, quotes or angle brackets, so the address can never smuggle a second recipient into Reply-To.
+const EMAIL = /^[^\s@<>()[\],;:"]+@[^\s@<>()[\],;:"]+\.[^\s@<>()[\],;:"]{2,}$/;
+// The largest honest request is a 5000-character message plus a few short fields.
+const MAX_BODY_BYTES = 32 * 1024;
 
 const CALLABLE = {
   region: REGION,
   maxInstances: 5,
+  timeoutSeconds: 30,
+  memory: '256MiB',
+  // Add a custom domain here (and to the reCAPTCHA key) when the sites move to one.
   cors: [/^https:\/\/lientjie-(portfolio|petsitting)\.(web\.app|firebaseapp\.com)$/, /^https?:\/\/localhost(:\d+)?$/],
-  // Every call must carry a valid App Check (reCAPTCHA v3) token, so a script hitting
+  // Every call must carry a valid App Check (reCAPTCHA Enterprise) token, so a script hitting
   // the endpoint directly is refused before any code here runs. Both sites set up
   // App Check from FIREBASE_APPCHECK_SITE_KEY; without that key their forms stop working.
   enforceAppCheck: true,
@@ -256,6 +263,13 @@ const clientIp = (req) => {
   return hops[hops.length - 1] || req?.ip || 'unknown';
 };
 const text = (v, max) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
+// One line only: names end up in the email subject, where a line break could add headers.
+const line = (v, max) => text(v, max).replace(/[\u0000-\u001f\u007f\u2028\u2029]+/g, ' ').trim();
+// Refuse oversized calls before any reads, writes or email.
+const checkSize = (request) => {
+  const size = Number(request.rawRequest?.headers?.['content-length']) || 0;
+  if (size > MAX_BODY_BYTES) throw new HttpsError('invalid-argument', 'Too large.');
+};
 // Bots fill the hidden field or post instantly.
 const looksLikeBot = (d) => !!text(d.website, 200) || !(Number(d.elapsed) >= MIN_FILL_MS);
 
@@ -357,6 +371,7 @@ const MESSAGE_LIMITS = { short: { count: 2, ms: 10 * 60 * 1000 }, day: 5, keyDay
 // Both contact forms post here:
 //   { site: 'portfolio' | 'petsitting', name, email, message, ...extra fields, website, elapsed }
 exports.sendMessage = onCall(CALLABLE, async (request) => {
+  checkSize(request);
   const d = request.data ?? {};
   const site = Object.hasOwn(MESSAGE_FIELDS, d.site) ? d.site : null;
   if (looksLikeBot(d)) {
@@ -364,14 +379,14 @@ exports.sendMessage = onCall(CALLABLE, async (request) => {
     return { ok: true };
   }
 
-  const name = text(d.name, 100);
+  const name = line(d.name, 100);
   const email = text(d.email, 254);
   const message = text(d.message, 5000);
   if (!site || !name || !message || !EMAIL.test(email)) {
     throw new HttpsError('invalid-argument', 'The name, email or message is missing or not valid.');
   }
   const { collection, optional } = MESSAGE_FIELDS[site];
-  const extra = Object.fromEntries(Object.entries(optional).map(([k, max]) => [k, text(d[k], max)]));
+  const extra = Object.fromEntries(Object.entries(optional).map(([k, max]) => [k, line(d[k], max)]));
   const check = screen({ name, body: message, extra: Object.values(extra) });
   if (check.drop) {
     logger.info('Contact form: dropped link spam', { site });
@@ -403,6 +418,7 @@ const POST_LIMITS = { short: { count: 3, ms: 10 * 60 * 1000 }, day: 6, everyoneD
 //   { kind: 'review', authorName, rating, title, body, petName, serviceUsed, website, elapsed }
 //   { kind: 'comment', reviewId, authorName, body, website, elapsed }
 exports.postReview = onCall(CALLABLE_ONCE, async (request) => {
+  checkSize(request);
   const d = request.data ?? {};
   const kind = d.kind === 'review' || d.kind === 'comment' ? d.kind : null;
   if (looksLikeBot(d)) {
@@ -411,12 +427,12 @@ exports.postReview = onCall(CALLABLE_ONCE, async (request) => {
   }
 
   const bad = () => new HttpsError('invalid-argument', 'Some of the details are missing or not valid.');
-  const authorName = text(d.authorName, 60);
+  const authorName = line(d.authorName, 60);
   if (!kind || authorName.length < 2) throw bad();
 
   const body = text(d.body, kind === 'review' ? 2000 : 700);
   // Reviews are moderated, so spam never goes live - but it would still fill the queue.
-  const check = screen({ name: authorName, body, extra: [text(d.title, 100), text(d.petName, 60)] });
+  const check = screen({ name: authorName, body, extra: [line(d.title, 100), line(d.petName, 60)] });
   if (check.drop) {
     logger.info('Review form: dropped link spam', { kind });
     return { ok: true };
@@ -427,7 +443,7 @@ exports.postReview = onCall(CALLABLE_ONCE, async (request) => {
     const rating = Number(d.rating);
     if (body.length < 10 || !Number.isInteger(rating) || rating < 1 || rating > 5) throw bad();
     const fields = {
-      authorName, rating, title: text(d.title, 100), body, petName: text(d.petName, 60), serviceUsed: text(d.serviceUsed, 80),
+      authorName, rating, title: line(d.title, 100), body, petName: line(d.petName, 60), serviceUsed: line(d.serviceUsed, 80),
     };
     save = (tx) => tx.create(db.collection('petsitting_reviews').doc(), {
       ...fields, approved: false, likes: 0, ...flagFields(check.flags), createdAt: FieldValue.serverTimestamp(),
@@ -459,6 +475,7 @@ const ID = /^[A-Za-z0-9_-]{1,128}$/;
 
 //   { reviewId, commentId?, like: true | false }  ->  { liked, likes }
 exports.likePost = onCall(CALLABLE_ONCE, async (request) => {
+  checkSize(request);
   const d = request.data ?? {};
   const reviewId = String(d.reviewId ?? '');
   const commentId = d.commentId == null ? null : String(d.commentId);

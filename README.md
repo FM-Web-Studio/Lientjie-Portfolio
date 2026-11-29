@@ -62,6 +62,40 @@ already in the head, plus `sitemap.xml` and `robots.txt`. All of it comes from
 `frontend/firebase.json`. The preview image is `frontend/public/og/share.jpg`
 (1200 x 630). A changed image needs a new file name, or apps keep showing the cached one.
 
+## Going live
+
+### Hosting and security headers
+
+`frontend/firebase.json` sets the security headers for every page, including a
+Content-Security-Policy built from what the site loads (Firebase, Google Fonts, reCAPTCHA,
+Google sign-in). The 3D hero and the CV need `'wasm-unsafe-eval'` and `blob:` workers, so keep
+those. Anything new from another domain (an embed, a font, an image host) needs adding there
+first, or the browser blocks it. `/assets/*` is cached for a year; pages are revalidated on every visit.
+
+The theme script that runs before first paint is `public/theme.js`, a file rather than an inline
+script, so the policy needs no inline-script exception.
+
+### Deploy order for this release (one time)
+
+The shared Firestore rules (in the petsitting repo) now refuse public list queries without a
+limit of at most 500. This site already sends it, the live version does not. Deploy the functions
+and both sites first, wait about an hour, then deploy the rules from the petsitting repo.
+
+### Owner checklist
+
+See the petsitting README, *Going live*: budget alert, TTL policies and App Check.
+
+### When the custom domain is ready
+
+1. `frontend/src/content/seo.js`: set `SITE_URL` to the new address. Canonical links, the
+   sitemap, robots.txt and link previews all follow from it.
+2. Firebase console > Hosting: add the domain and make it the primary one. Set
+   `lientjie-portfolio.web.app` and `lientjie-portfolio.firebaseapp.com` to redirect to it.
+3. `functions/index.js`: add the domain to `CALLABLE.cors`, then redeploy the functions.
+4. Google Cloud > Fraud Defense: add the domain to the reCAPTCHA Enterprise key.
+5. Firebase console > Authentication > Settings > Authorised domains: add the domain.
+6. Storage CORS: add the domain to the bucket's CORS rule (see *The CV*), or the CV loses its images.
+
 ## Structure
 
 ```

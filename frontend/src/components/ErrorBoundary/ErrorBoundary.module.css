@@ -1,0 +1,14 @@
+.page {
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  padding: 3rem var(--gutter, 1.25rem);
+  text-align: center;
+  background: var(--bg-0);
+  color: var(--fg-1);
+}
+.title { font-size: clamp(1.6rem, 4vw, 2.4rem); font-weight: 600; }
+.text { max-width: 32rem; opacity: 0.75; }

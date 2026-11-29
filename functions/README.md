@@ -15,7 +15,12 @@ project. Replying to the notification replies to the visitor.
 | `onPetsittingMessage` | Emails Lientjie when a `petsitting_messages` document is created |
 | `onPetsittingReview` | Emails Lientjie when a review is waiting for approval |
 
-Senders and email addresses are kept only as one-way hashes in `rateLimits`, deleted after a day.
+Senders and email addresses are kept only as one-way hashes in `rateLimits`, deleted after a day
+(by the functions themselves and by a Firestore TTL policy on `expireAt`).
+
+Every function runs at most 5 instances with a short timeout and 256 MiB, so a flood of calls
+queues up instead of scaling the bill. Calls larger than 32 KB are refused before any work, and
+names are kept to one line so nothing can be smuggled into an email header.
 
 ### Spam protection, in order
 

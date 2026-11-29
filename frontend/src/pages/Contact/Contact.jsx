@@ -25,7 +25,7 @@ function validate(data) {
   if (!data.name.trim())  e.name  = 'Please add your name'
   if (!data.email.trim()) e.email = 'Please add your email'
   // Deliberately permissive: it only catches obvious typos, and is never looser than the server check.
-  else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email.trim())) e.email = 'That does not look like an email address'
+  else if (!/^[^\s@<>()[\],;:"]+@[^\s@<>()[\],;:"]+\.[^\s@<>()[\],;:"]{2,}$/.test(data.email.trim())) e.email = 'That does not look like an email address'
   if (!data.message.trim()) e.message = 'Please write a message'
   return e
 }

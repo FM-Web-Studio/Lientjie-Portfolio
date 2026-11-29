@@ -30,10 +30,16 @@ export function ensureAppCheck() {
   appCheckStarted = true
   // FIREBASE_APPCHECK_DEBUG_TOKEN (local dev only): empty or false = off, true = print a new debug
   // token in the browser console to register in App Check, anything else = that registered token.
-  const debugToken = String(import.meta.env.FIREBASE_APPCHECK_DEBUG_TOKEN ?? '').trim()
-  if (import.meta.env.DEV && debugToken && debugToken !== 'false') self.FIREBASE_APPCHECK_DEBUG_TOKEN = debugToken === 'true' ? true : debugToken
+  // Read only inside the DEV check, so a local production build never ships the token.
+  if (import.meta.env.DEV) {
+    const debugToken = String(import.meta.env.FIREBASE_APPCHECK_DEBUG_TOKEN ?? '').trim()
+    if (debugToken && debugToken !== 'false') self.FIREBASE_APPCHECK_DEBUG_TOKEN = debugToken === 'true' ? true : debugToken
+  }
   initializeAppCheck(app, { provider: new ReCaptchaEnterpriseProvider(appCheckKey), isTokenAutoRefreshEnabled: true })
 }
+
+// firestore.rules (in the Lientjie-Petsitting repo) refuses public list queries without a limit up to this.
+export const PUBLIC_LIST_LIMIT = 500
 
 export const db      = getFirestore(app)
 export const auth    = getAuth(app)

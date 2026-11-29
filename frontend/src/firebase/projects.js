@@ -1,8 +1,8 @@
 import {
   collection, doc, getDocs, addDoc, updateDoc, deleteDoc,
-  query, orderBy, onSnapshot, serverTimestamp,
+  query, orderBy, limit, onSnapshot, serverTimestamp,
 } from 'firebase/firestore'
-import { db } from './app'
+import { db, PUBLIC_LIST_LIMIT } from './app'
 
 const COL = 'portfolio_projects'
 
@@ -23,7 +23,7 @@ const isProjectVisible = p => p?.hidden !== true
  * pages go through the `subscribe*` helpers, which drop hidden projects.
  */
 export async function getProjects() {
-  const q = query(collection(db, COL), orderBy('order', 'asc'))
+  const q = query(collection(db, COL), orderBy('order', 'asc'), limit(PUBLIC_LIST_LIMIT))
   const snap = await getDocs(q)
   return snap.docs.map(mapDoc)
 }
@@ -46,7 +46,7 @@ export async function getProjects() {
  */
 export function subscribeProjects(onData, onError, { includeHidden = false } = {}) {
   return onSnapshot(
-    query(collection(db, COL), orderBy('order', 'asc')),
+    query(collection(db, COL), orderBy('order', 'asc'), limit(PUBLIC_LIST_LIMIT)),
     snap => {
       const all = snap.docs.map(mapDoc)
       onData(includeHidden ? all : all.filter(isProjectVisible))

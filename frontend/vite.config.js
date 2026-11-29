@@ -57,7 +57,9 @@ const seoPages = () => ({
       else this.emitFile({ type: 'asset', fileName: page.file, source: render(page) })
     }
 
-    const urls = PAGE_META.map((p) => `  <url><loc>${absoluteUrl(p.path)}</loc></url>`).join('\n')
+    // The build date: every deploy rebuilds every page from the same content.
+    const lastmod = new Date().toISOString().slice(0, 10)
+    const urls = PAGE_META.map((p) => `  <url><loc>${absoluteUrl(p.path)}</loc><lastmod>${lastmod}</lastmod></url>`).join('\n')
     this.emitFile({
       type: 'asset',
       fileName: 'sitemap.xml',
@@ -75,7 +77,7 @@ const seoPages = () => ({
 
 export default defineConfig({
   plugins: [seoPages(), react()],
-  envPrefix: ['FIREBASE_', 'ADMIN_'],
+  envPrefix: ['FIREBASE_'],
   server: {
     port: 3000,
     open: false,
