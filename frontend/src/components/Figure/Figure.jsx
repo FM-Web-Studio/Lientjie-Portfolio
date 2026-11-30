@@ -48,8 +48,7 @@ export default function Figure({
             className={styles.img}
             // The hero is the LCP on the home page, so it must not be lazy.
             loading={priority ? 'eager' : 'lazy'}
-            // Lowercase on purpose: React 18 drops the camelCase prop.
-            fetchpriority={priority ? 'high' : 'low'}
+            fetchPriority={priority ? 'high' : 'low'}
             decoding="async"
             onLoad={() => setLoaded(true)}
             onError={() => setFailed(true)}

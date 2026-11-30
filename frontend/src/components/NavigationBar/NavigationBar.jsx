@@ -191,7 +191,7 @@ export default function NavigationBar() {
         <span className={styles.progress} aria-hidden="true"><span ref={progress} /></span>
       </header>
 
-      <div id="site-menu" ref={menu} className={styles.menu} inert={open ? undefined : ''} data-lenis-prevent>
+      <div id="site-menu" ref={menu} className={styles.menu} inert={!open} data-lenis-prevent>
         <button type="button" className={styles.shade} onClick={() => setOpen(false)} aria-label="Close menu" tabIndex={-1} />
         <div className={styles.panel}>
           <nav className={styles.menuLinks} aria-label="Menu">

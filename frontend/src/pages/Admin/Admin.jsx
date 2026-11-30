@@ -263,7 +263,7 @@ export default function Admin() {
           id="admin-nav"
           className={cx(styles.nav, navOpen && styles.navOpen)}
           aria-label="Sections"
-          inert={isMobile && !navOpen ? '' : undefined}
+          inert={isMobile && !navOpen}
         >
           <div className={styles.sheetHandle} aria-hidden="true" />
           <div className={styles.navList} onKeyDown={onNavKey}>

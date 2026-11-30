@@ -76,7 +76,7 @@ export default function Modal({ open, onClose, children, title, size = 'md' }) {
         aria-labelledby={shownTitle ? 'admin-modal-title' : undefined}
         tabIndex={-1}
         onKeyDown={handleKeyDown}
-        inert={closing ? '' : undefined}
+        inert={closing}
       >
         <span className={styles.handle} aria-hidden="true" />
         <header className={styles.header}>
