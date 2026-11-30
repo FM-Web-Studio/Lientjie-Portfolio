@@ -8,8 +8,9 @@ import { useContent } from '../../../../context/ContentContext'
 import Modal from '../../../../components/Modal'
 import Button from '../../../../components/Button'
 import { Plus, Close } from '../../../../components/Icons'
-import { SectionHeader, EmptyState, SkeletonRows, DropZone, Pill, IconAction, cx } from '../../ui'
-import { IconPencil, IconTrash, IconStar, IconEye, IconEyeOff, IconImage, IconChevLeft, IconChevRight } from '../../icons'
+import KebabMenu from '../../../../components/KebabMenu'
+import { SectionHeader, EmptyState, SkeletonRows, DropZone, Pill, cx } from '../../ui'
+import { IconTrash, IconStar, IconImage, IconChevLeft, IconChevRight } from '../../icons'
 import styles from '../../Admin.module.css'
 
 // Last-resort seeds, used only when there are no configured categories and no project has one.
@@ -215,30 +216,16 @@ export default function ProjectsSection() {
                       {isHidden && <Pill tone="hidden">Hidden</Pill>}
                     </div>
                   </div>
-                  <div className={styles.toggles}>
-                    <button
-                      type="button"
-                      className={styles.toggle}
-                      onClick={() => toggleFeatured(p)}
-                      aria-pressed={!!p.featured}
-                      title={p.featured ? 'Remove from the home page' : 'Feature on the home page'}
-                    >
-                      <IconStar size={13} className={styles.starFill} /> Featured
-                    </button>
-                    <button
-                      type="button"
-                      className={cx(styles.toggle, styles.toggleWarn)}
-                      onClick={() => toggleHidden(p)}
-                      aria-pressed={!isHidden}
-                      title={isHidden ? 'Show this project on the site' : 'Hide this project from the site'}
-                    >
-                      {isHidden ? <IconEyeOff size={13} /> : <IconEye size={13} />} {isHidden ? 'Hidden' : 'Shown'}
-                    </button>
-                  </div>
-                  <div className={styles.rowActions}>
-                    <IconAction label={`Edit "${p.title}"`} onClick={() => openEdit(p)}><IconPencil size={15} /></IconAction>
-                    <IconAction label={`Delete "${p.title}"`} danger onClick={() => remove(p)}><IconTrash size={15} /></IconAction>
-                  </div>
+                  <KebabMenu
+                    className={styles.workMenu}
+                    ariaLabel={`More actions for ${p.title}`}
+                    items={[
+                      { label: 'Edit', onClick: () => openEdit(p) },
+                      { label: p.featured ? 'Unfeature' : 'Feature on home page', onClick: () => toggleFeatured(p) },
+                      { label: isHidden ? 'Show on site' : 'Hide from site', onClick: () => toggleHidden(p) },
+                      { label: 'Delete', danger: true, onClick: () => remove(p) },
+                    ]}
+                  />
                 </div>
               )
             })}

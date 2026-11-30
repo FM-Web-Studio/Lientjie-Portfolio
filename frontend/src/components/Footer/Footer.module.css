@@ -46,6 +46,8 @@
 .col:nth-child(4) .colHead { color: var(--peach); }
 .wrap { overflow-wrap: anywhere; }
 .muted { font-size: var(--text-sm); color: var(--fg-3); }
+/* Quick repeated taps must not select the text or flash a tap highlight. */
+.copyright { user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
 .clock { display: inline-flex; align-items: center; gap: var(--sp-2); margin-top: var(--sp-4); font-size: var(--text-sm); color: var(--fg-2); font-variant-numeric: tabular-nums; }
 .live { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
 

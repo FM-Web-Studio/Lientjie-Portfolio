@@ -1,12 +1,12 @@
 import { useState, useEffect, useLayoutEffect, useRef, useCallback } from 'react'
-import { Link } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../../hooks'
 import { useContent } from '../../context/ContentContext'
 import { useToast } from '../../context/ToastContext'
-import { signInWithGoogle, signOut, getMessages, ensureAppCheck } from '../../firebase'
+import { signOut, getMessages, ensureAppCheck } from '../../firebase'
 import Button from '../../components/Button'
 import { ThemeToggle } from '../../components/NavigationBar'
-import { ArrowLeft, ArrowUpRight, Spinner } from '../../components/Icons'
+import { ArrowUpRight } from '../../components/Icons'
 import ProfileSection from './sections/ProfileSection'
 import ContactInfoSection from './sections/ContactInfoSection'
 import SiteCopySection from './sections/SiteCopySection'
@@ -40,39 +40,16 @@ const SECTIONS = [
   { id: 'messages',     group: 'Inbox',    title: 'Messages',     Icon: IconInbox },
 ]
 
-function GoogleMark() {
-  return (
-    <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor">
-      <path d="M21.6 12.2c0-.7-.1-1.4-.2-2H12v3.8h5.4a4.6 4.6 0 0 1-2 3v2.5h3.2c1.9-1.7 3-4.3 3-7.3zM12 22c2.7 0 5-.9 6.6-2.4l-3.2-2.5c-.9.6-2 1-3.4 1-2.6 0-4.8-1.8-5.6-4.1H3.1v2.6A10 10 0 0 0 12 22zM6.4 14c-.2-.6-.3-1.3-.3-2s.1-1.4.3-2V7.4H3.1a10 10 0 0 0 0 9.2zM12 5.9c1.5 0 2.8.5 3.8 1.5l2.9-2.9A10 10 0 0 0 3.1 7.4L6.4 10c.8-2.3 3-4.1 5.6-4.1z" />
-    </svg>
-  )
-}
-
-// Every signed-out state shares one calm, centred card.
-function Gate({ children, status }) {
-  return (
-    <div className={cx('admin-scope', styles.gate)}>
-      <header className={styles.gateTop}>
-        <Link to="/" className={cx('link', styles.gateBack)}><ArrowLeft size={14} /> Back to site</Link>
-        <ThemeToggle />
-      </header>
-      <main className={styles.gateMain} aria-busy={status === 'loading' || undefined}>
-        <div className={cx('card', styles.gateCard)}>{children}</div>
-      </main>
-    </div>
-  )
-}
-
 // The admin keeps App Check on from the start, in case sign-in or writes are set to require it.
 ensureAppCheck()
 
 export default function Admin() {
-  const { user, isAdmin, loading } = useAuth()
+  const { user, isAdmin } = useAuth()
+  const navigate = useNavigate()
   const siteName = useContent().copy('brand').siteName
   const initials = siteName.split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase()
   const { addToast } = useToast()
   const [view, setView] = useState('profile')
-  const [signingIn, setSigningIn] = useState(false)
   const [navOpen, setNavOpen] = useState(false)
   const sheetBtnRef = useRef(null)
   const wasOpen = useRef(false)
@@ -138,63 +115,10 @@ export default function Admin() {
     items[next].focus()
   }
 
-  async function handleSignIn() {
-    setSigningIn(true)
-    try { await signInWithGoogle() }
-    catch (err) {
-      if (err?.code !== 'auth/popup-closed-by-user') addToast({ type: 'error', title: 'Sign-in failed', message: 'Could not sign in with Google.' })
-    } finally { setSigningIn(false) }
-  }
-
+  // Leave for the home page first; once signed out, /admin is the 404 page.
   async function handleSignOut() {
+    navigate('/')
     try { await signOut() } catch { addToast({ type: 'error', title: 'Sign-out failed' }) }
-  }
-
-  if (loading) {
-    return (
-      <Gate status="loading">
-        <div className={styles.gateLoading} role="status">
-          <Spinner size={20} className={styles.spin} />
-          <span>Checking your sign-in</span>
-        </div>
-      </Gate>
-    )
-  }
-
-  if (!user) {
-    return (
-      <Gate>
-        <span className={styles.gateMark} aria-hidden="true">{initials}</span>
-        <h1 className={styles.gateTitle}>{siteName}</h1>
-        <p className={styles.gateLead}>Welcome back. Sign in to edit projects, copy and messages.</p>
-        <Button
-          variant="accent"
-          size="lg"
-          magnetic={false}
-          className={styles.gateBtn}
-          onClick={handleSignIn}
-          disabled={signingIn}
-          icon={signingIn ? <Spinner size={16} className={styles.spin} /> : <GoogleMark />}
-        >
-          {signingIn ? 'Waiting for Google…' : 'Sign in with Google'}
-        </Button>
-        <p className={styles.gateNote}>Opens a Google pop-up</p>
-      </Gate>
-    )
-  }
-
-  if (!isAdmin) {
-    return (
-      <Gate>
-        <span className={cx(styles.gateMark, styles.gateMarkErr)} aria-hidden="true">!</span>
-        <h1 className={styles.gateTitle}>Not on the list</h1>
-        <p className={styles.gateLead}>
-          <strong className={styles.gateEmail}>{user.email}</strong> is not on the admin list.
-          Sign out and try a different Google account.
-        </p>
-        <Button magnetic={false} className={styles.gateBtn} onClick={handleSignOut} icon={<IconLogout size={16} />}>Sign out</Button>
-      </Gate>
-    )
   }
 
   const active = SECTIONS.find(s => s.id === view) ?? SECTIONS[0]

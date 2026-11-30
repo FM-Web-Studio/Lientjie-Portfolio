@@ -3,7 +3,7 @@ import { Suspense, useEffect } from 'react'
 import { NavigationBar, Footer, ToastContainer, Cursor, Loader, TransitionRoutes, Ambient, TiltLayer } from './components'
 import { ToastProvider } from './context/ToastContext'
 import { ContentProvider, useContent } from './context/ContentContext'
-import { useMomentumScroll, usePageMeta } from './hooks'
+import { useMomentumScroll, usePageMeta, useAuth } from './hooks'
 import { Home, Work, Interests, About, Contact, NotFound, Admin, Privacy, Terms, preloadPages } from './pages'
 import { whenSettled } from './lib/motion'
 
@@ -48,13 +48,21 @@ function PublicLayout() {
 }
 
 export default function App() {
-  usePageMeta()
+  const { isAdmin, loading, adminHint } = useAuth()
+  usePageMeta(isAdmin)
+  // /admin is only routed for a signed-in admin. Everyone else falls through to the public
+  // 404, exactly like any made-up address. A browser that last had an admin signed in gets a
+  // blank placeholder while sign-in is restored, so the admin never sees a 404 flash.
+  // (The real lock is firestore.rules; this only keeps the door out of sight.)
+  const adminRoute = isAdmin
+    ? <Suspense fallback={<PageFallback />}><Admin /></Suspense>
+    : loading && adminHint ? <PageFallback /> : null
   return (
     <ToastProvider>
       <ContentProvider>
         <ToastContainer />
         <Routes>
-          <Route path="/admin" element={<Suspense fallback={<PageFallback />}><Admin /></Suspense>} />
+          {adminRoute && <Route path="/admin" element={adminRoute} />}
           <Route path="*" element={<PublicLayout />} />
         </Routes>
       </ContentProvider>

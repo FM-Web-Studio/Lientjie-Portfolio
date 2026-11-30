@@ -7,8 +7,9 @@ import { useToast } from '../../../../context/ToastContext'
 import Modal from '../../../../components/Modal'
 import Button from '../../../../components/Button'
 import { Plus, Close } from '../../../../components/Icons'
-import { SectionHeader, EmptyState, SkeletonRows, DropZone, Pill, IconAction, cx } from '../../ui'
-import { IconPencil, IconTrash, IconStar, IconEye, IconEyeOff, IconImage, IconChevLeft, IconChevRight } from '../../icons'
+import KebabMenu from '../../../../components/KebabMenu'
+import { SectionHeader, EmptyState, SkeletonRows, DropZone, Pill, cx } from '../../ui'
+import { IconStar, IconImage, IconChevLeft, IconChevRight } from '../../icons'
 import styles from '../../Admin.module.css'
 
 const BLANK = {
@@ -172,21 +173,15 @@ export default function InterestsSection() {
                       {isHidden && <Pill tone="hidden">Hidden</Pill>}
                     </div>
                   </div>
-                  <div className={styles.toggles}>
-                    <button
-                      type="button"
-                      className={cx(styles.toggle, styles.toggleWarn)}
-                      onClick={() => toggleHidden(i)}
-                      aria-pressed={!isHidden}
-                      title={isHidden ? 'Show this interest on the site' : 'Hide this interest from the site'}
-                    >
-                      {isHidden ? <IconEyeOff size={13} /> : <IconEye size={13} />} {isHidden ? 'Hidden' : 'Shown'}
-                    </button>
-                  </div>
-                  <div className={styles.rowActions}>
-                    <IconAction label={`Edit "${i.name}"`} onClick={() => openEdit(i)}><IconPencil size={15} /></IconAction>
-                    <IconAction label={`Delete "${i.name}"`} danger onClick={() => remove(i)}><IconTrash size={15} /></IconAction>
-                  </div>
+                  <KebabMenu
+                    className={styles.workMenu}
+                    ariaLabel={`More actions for ${i.name}`}
+                    items={[
+                      { label: 'Edit', onClick: () => openEdit(i) },
+                      { label: isHidden ? 'Show on site' : 'Hide from site', onClick: () => toggleHidden(i) },
+                      { label: 'Delete', danger: true, onClick: () => remove(i) },
+                    ]}
+                  />
                 </div>
               )
             })}

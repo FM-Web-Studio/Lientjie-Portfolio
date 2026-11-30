@@ -6,7 +6,7 @@
     "trailingSlash": false,
     "redirects": [
       { "regex": "^/index\\.html$", "destination": "/", "type": 301 },
-      { "regex": "^/(?P<page>work|interests|about|contact|privacy|terms|admin)\\.html$", "destination": "/:page", "type": 301 }
+      { "regex": "^/(?P<page>work|interests|about|contact|privacy|terms)\\.html$", "destination": "/:page", "type": 301 }
     ],
     "rewrites": [
       { "source": "/work", "destination": "/work.html" },
@@ -14,8 +14,7 @@
       { "source": "/about", "destination": "/about.html" },
       { "source": "/contact", "destination": "/contact.html" },
       { "source": "/privacy", "destination": "/privacy.html" },
-      { "source": "/terms", "destination": "/terms.html" },
-      { "source": "/admin", "destination": "/admin.html" }
+      { "source": "/terms", "destination": "/terms.html" }
     ],
     "headers": [
       {
@@ -48,14 +47,6 @@
       {
         "source": "**/*.html",
         "headers": [{ "key": "Cache-Control", "value": "no-cache" }]
-      },
-      {
-        "source": "/admin",
-        "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }]
-      },
-      {
-        "source": "/admin.html",
-        "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }]
       }
     ]
   }

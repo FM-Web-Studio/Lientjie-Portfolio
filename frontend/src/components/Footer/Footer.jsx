@@ -3,6 +3,7 @@ import { Link, useLocation } from 'react-router-dom'
 import { useContent } from '../../context/ContentContext'
 import { scrollToTarget } from '../../hooks/useMomentumScroll'
 import useTilt from '../../hooks/useTilt'
+import useSecretAdminEntry from '../../hooks/useSecretAdminEntry'
 import Button from '../Button'
 import CvButton from '../CvButton'
 import TextReveal from '../TextReveal'
@@ -33,6 +34,7 @@ export default function Footer() {
   const home = copy('home')
   const { pathname } = useLocation()
   const time = useJohannesburgTime()
+  const onSecretTap = useSecretAdminEntry()
   const card = useRef(null)
   useTilt(card, 2)
 
@@ -88,7 +90,7 @@ export default function Footer() {
         </div>
 
         <div className={styles.bottom}>
-          <p className={styles.muted}>&copy; {new Date().getFullYear()} {brand.siteName}</p>
+          <p className={`${styles.muted} ${styles.copyright}`} onClick={onSecretTap}>&copy; {new Date().getFullYear()} {brand.siteName}</p>
           <nav className={styles.legal} aria-label="Legal">
             <Link to="/privacy" className={`link ${styles.muted}`}>Privacy</Link>
             <Link to="/terms" className={`link ${styles.muted}`}>Terms</Link>

@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
-import { useTheme } from '../../hooks'
+import { useTheme, useAuth } from '../../hooks'
 import { useContent } from '../../context/ContentContext'
 import { subscribeInterests } from '../../firebase'
 import { gsap, reducedMotion } from '../../lib/motion'
@@ -36,6 +36,7 @@ export function ThemeToggle({ className = '' }) {
 
 export default function NavigationBar() {
   const { copy, loaded } = useContent()
+  const { isAdmin } = useAuth()
   const brand = copy('brand')
   const info = copy('contact')
   const location = useLocation()
@@ -171,6 +172,7 @@ export default function NavigationBar() {
           </nav>
 
           <div className={styles.tools}>
+            {isAdmin && <Link to="/admin" className={styles.adminChip} data-cursor="hide">Admin</Link>}
             <CvButton variant="accent" size="sm" className={styles.barCv} />
             <ThemeToggle />
             <button

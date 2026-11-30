@@ -153,18 +153,3 @@ export function SkeletonRows({ rows = 4, thumb = false }) {
 export function Pill({ tone = 'neutral', children }) {
   return <span className={cx('badge', styles.pill, styles[`pill_${tone}`])}>{children}</span>
 }
-
-// Compact icon action for list rows. Keeps a visible label for assistive tech via aria-label and a tooltip.
-export function IconAction({ label, danger, className, children, ...rest }) {
-  return (
-    <button
-      type="button"
-      className={cx(styles.iconAct, danger && styles.iconActDanger, className)}
-      aria-label={label}
-      title={label}
-      {...rest}
-    >
-      {children}
-    </button>
-  )
-}

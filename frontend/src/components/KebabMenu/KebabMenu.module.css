@@ -1,0 +1,60 @@
+/* Admin row menu: the same round, outlined button as the other admin row controls. */
+.trigger {
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--rule);
+  border-radius: 50%;
+  color: var(--fg-2);
+  background: var(--bg-0);
+  transition: color var(--t-base), border-color var(--t-base), background-color var(--t-base);
+}
+.trigger svg { width: 16px; height: 16px; }
+.trigger:hover,
+.trigger[aria-expanded='true'] { color: var(--fg-1); border-color: var(--edge); background: var(--bg-2); }
+
+.menu {
+  position: fixed;
+  z-index: calc(var(--z-modal) + 10);
+  min-width: 176px;
+  max-width: calc(100vw - 16px);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 6px;
+  background: var(--bg-1);
+  border: 1px solid var(--edge);
+  border-radius: var(--r-md);
+  box-shadow: var(--shadow-lg);
+  transform-origin: top right;
+  animation: menuIn 160ms var(--ease-out) both;
+}
+.menu[data-up] { transform-origin: bottom right; }
+
+.item {
+  width: 100%;
+  padding: 9px 12px;
+  border-radius: var(--r-sm);
+  text-align: left;
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--fg-1);
+  transition: background-color var(--t-base);
+}
+.item:hover:not(:disabled),
+.item:focus-visible { background: var(--bg-2); outline: none; }
+.item:disabled { opacity: 0.4; cursor: not-allowed; }
+
+.sep { height: 1px; margin: 4px 6px; background: var(--rule); }
+
+.danger { color: var(--state-err); }
+.danger:hover:not(:disabled),
+.danger:focus-visible { background: var(--state-err-dim); }
+
+@keyframes menuIn { from { opacity: 0; transform: translateY(-4px) scale(0.97); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .menu { animation: none; }
+}

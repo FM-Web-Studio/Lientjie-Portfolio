@@ -61,9 +61,12 @@ export const PAGE_META = [
 ]
 
 // Pages that must never be indexed. They still get their own file so the noindex is in the HTML.
-export const PRIVATE_META = [
-  { path: '/admin', file: 'admin.html', title: titleFor('Admin'), noindex: true },
-]
+// The admin is deliberately NOT one of them: hosting answers /admin with the ordinary 404 page
+// (which still boots the app), and robots.txt does not list it, since that would advertise the path.
+export const PRIVATE_META = []
+
+// The tab title an admin sees inside the admin. Never written to a file.
+export const ADMIN_META = { path: '/admin', title: titleFor('Admin'), noindex: true }
 
 export const NOT_FOUND_META = { file: '404.html', title: titleFor('Page not found'), noindex: true }
 

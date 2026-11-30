@@ -4,8 +4,8 @@ import { useToast } from '../../../../context/ToastContext'
 import Modal from '../../../../components/Modal'
 import Button from '../../../../components/Button'
 import { Plus } from '../../../../components/Icons'
-import { SectionHeader, EmptyState, SkeletonRows, IconAction, cx } from '../../ui'
-import { IconPencil, IconTrash } from '../../icons'
+import KebabMenu from '../../../../components/KebabMenu'
+import { SectionHeader, EmptyState, SkeletonRows, cx } from '../../ui'
 import styles from '../../Admin.module.css'
 
 const BLANK = { company: '', role: '', period: '', description: '', link: '' }
@@ -67,10 +67,13 @@ export default function ExperienceSection() {
                   <strong className={styles.rowTitle}>{it.role}</strong>
                   <span className={styles.rowMeta}>{it.company}{it.period ? ` · ${it.period}` : ''}</span>
                 </div>
-                <div className={styles.rowActions}>
-                  <IconAction label={`Edit "${it.role}"`} onClick={() => openEdit(i)}><IconPencil size={15} /></IconAction>
-                  <IconAction label={`Delete "${it.role}"`} danger onClick={() => remove(i)}><IconTrash size={15} /></IconAction>
-                </div>
+                <KebabMenu
+                  ariaLabel={`More actions for ${it.role}`}
+                  items={[
+                    { label: 'Edit', onClick: () => openEdit(i) },
+                    { label: 'Delete', danger: true, onClick: () => remove(i) },
+                  ]}
+                />
               </div>
             ))}
           </div>

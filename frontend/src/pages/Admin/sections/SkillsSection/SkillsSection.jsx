@@ -3,8 +3,8 @@ import { getBioSection, updateBioSection } from '../../../../firebase'
 import { useToast } from '../../../../context/ToastContext'
 import Button from '../../../../components/Button'
 import { Plus } from '../../../../components/Icons'
-import { SectionHeader, SaveBar, EmptyState, SkeletonRows, IconAction, useDirty, cx } from '../../ui'
-import { IconTrash } from '../../icons'
+import KebabMenu from '../../../../components/KebabMenu'
+import { SectionHeader, SaveBar, EmptyState, SkeletonRows, useDirty, cx } from '../../ui'
 import styles from '../../Admin.module.css'
 
 export default function SkillsSection() {
@@ -26,7 +26,7 @@ export default function SkillsSection() {
   const addCategory = () => setCats(prev => [...prev, { name: '', items: [{ label: '', level: 70 }] }])
   const removeCategory = (ci) => { if (window.confirm('Delete this skill category?')) setCats(prev => prev.filter((_, i) => i !== ci)) }
   const addSkill = (ci) => setCats(prev => prev.map((c, i) => i === ci ? { ...c, items: [...(c.items || []), { label: '', level: 70 }] } : c))
-  const removeSkill = (ci, si) => setCats(prev => prev.map((c, i) => i === ci ? { ...c, items: c.items.filter((_, j) => j !== si) } : c))
+  const removeSkill = (ci, si) => window.confirm('Delete this skill?') && setCats(prev => prev.map((c, i) => i === ci ? { ...c, items: c.items.filter((_, j) => j !== si) } : c))
   const updateSkill = (ci, si, key, val) => setCats(prev => prev.map((c, i) => i === ci ? { ...c, items: c.items.map((sk, j) => j === si ? { ...sk, [key]: val } : sk) } : c))
 
   async function handleSave() {
@@ -59,7 +59,10 @@ export default function SkillsSection() {
                 <label htmlFor={`sk-cat-${ci}`}>Category {ci + 1}</label>
                 <input id={`sk-cat-${ci}`} className={styles.catName} value={cat.name} onChange={e => updateCatName(ci, e.target.value)} placeholder="Category name (e.g. Software)" />
               </div>
-              <IconAction label={`Remove category ${cat.name || ci + 1}`} danger onClick={() => removeCategory(ci)}><IconTrash size={15} /></IconAction>
+              <KebabMenu
+                ariaLabel={`More actions for ${cat.name || `category ${ci + 1}`}`}
+                items={[{ label: 'Delete', danger: true, onClick: () => removeCategory(ci) }]}
+              />
             </div>
             {(cat.items || []).map((sk, si) => (
               <div key={si} className={styles.skillRow}>
@@ -86,7 +89,10 @@ export default function SkillsSection() {
                   />
                   <span className={styles.levelVal}>{sk.level}%</span>
                 </div>
-                <IconAction label={`Remove ${sk.label || `skill ${si + 1}`}`} danger onClick={() => removeSkill(ci, si)}><IconTrash size={14} /></IconAction>
+                <KebabMenu
+                  ariaLabel={`More actions for ${sk.label || `skill ${si + 1}`}`}
+                  items={[{ label: 'Delete', danger: true, onClick: () => removeSkill(ci, si) }]}
+                />
               </div>
             ))}
             <Button size="sm" magnetic={false} className={cx(styles.addSkill)} icon={<Plus size={14} />} onClick={() => addSkill(ci)}>Add skill</Button>

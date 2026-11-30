@@ -4,8 +4,8 @@ import { useToast } from '../../../../context/ToastContext'
 import Modal from '../../../../components/Modal'
 import Button from '../../../../components/Button'
 import { Plus } from '../../../../components/Icons'
-import { SectionHeader, EmptyState, SkeletonRows, IconAction, cx } from '../../ui'
-import { IconPencil, IconTrash, IconChevUp, IconChevDown } from '../../icons'
+import KebabMenu from '../../../../components/KebabMenu'
+import { SectionHeader, EmptyState, SkeletonRows, cx } from '../../ui'
 import styles from '../../Admin.module.css'
 
 const BLANK = { title: '', issuer: '', period: '', description: '', link: '' }
@@ -80,24 +80,20 @@ export default function AchievementsSection() {
         : (
           <div className={styles.list}>
             {items.map((it, i) => (
-              <div key={i} className={cx(styles.row, styles.rowWithHandle)} style={{ '--i': i }}>
-                <div className={styles.reorder} role="group" aria-label={`Reorder "${it.title}"`}>
-                  <button type="button" onClick={() => move(i, -1)} disabled={i === 0} aria-label={`Move "${it.title}" up`}>
-                    <IconChevUp size={14} />
-                  </button>
-                  <span className={styles.grip} aria-hidden="true" />
-                  <button type="button" onClick={() => move(i, 1)} disabled={i === items.length - 1} aria-label={`Move "${it.title}" down`}>
-                    <IconChevDown size={14} />
-                  </button>
-                </div>
+              <div key={i} className={styles.row} style={{ '--i': i }}>
                 <div className={styles.rowMain}>
                   <strong className={styles.rowTitle}>{it.title}</strong>
                   <span className={styles.rowMeta}>{[it.issuer, it.period].filter(Boolean).join(' · ')}</span>
                 </div>
-                <div className={styles.rowActions}>
-                  <IconAction label={`Edit "${it.title}"`} onClick={() => openEdit(i)}><IconPencil size={15} /></IconAction>
-                  <IconAction label={`Delete "${it.title}"`} danger onClick={() => remove(i)}><IconTrash size={15} /></IconAction>
-                </div>
+                <KebabMenu
+                  ariaLabel={`More actions for ${it.title}`}
+                  items={[
+                    { label: 'Edit', onClick: () => openEdit(i) },
+                    i > 0 && { label: 'Move up', onClick: () => move(i, -1) },
+                    i < items.length - 1 && { label: 'Move down', onClick: () => move(i, 1) },
+                    { label: 'Delete', danger: true, onClick: () => remove(i) },
+                  ]}
+                />
               </div>
             ))}
           </div>

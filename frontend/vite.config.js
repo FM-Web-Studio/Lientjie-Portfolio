@@ -70,7 +70,7 @@ const seoPages = () => ({
     this.emitFile({
       type: 'asset',
       fileName: 'robots.txt',
-      source: `User-agent: *\n${hidden}\n\nSitemap: ${absoluteUrl('/sitemap.xml')}\n`,
+      source: `User-agent: *\n${hidden || 'Allow: /'}\n\nSitemap: ${absoluteUrl('/sitemap.xml')}\n`,
     })
   },
 })

@@ -2,9 +2,9 @@ import { useState, useEffect } from 'react'
 import { getMessages, markMessageRead, deleteMessage } from '../../../../firebase'
 import { useToast } from '../../../../context/ToastContext'
 import Button from '../../../../components/Button'
+import KebabMenu from '../../../../components/KebabMenu'
 import { ArrowLeft, Mail } from '../../../../components/Icons'
 import { SectionHeader, EmptyState, SkeletonRows, cx } from '../../ui'
-import { IconTrash, IconEye, IconEyeOff } from '../../icons'
 import styles from '../../Admin.module.css'
 
 const initial = (name) => (name || '?').trim().charAt(0).toUpperCase() || '?'
@@ -40,6 +40,18 @@ export default function MessagesSection({ onUnread }) {
     if (expanded === m.id) setExpanded(null)
     addToast({ type: 'success', title: 'Message deleted' })
   }
+
+  // One menu per message, shown on its row and again in the reading pane (phones hide the list while reading).
+  const menuFor = (m) => (
+    <KebabMenu
+      ariaLabel={`More actions for the message from ${m.name}`}
+      items={[
+        { label: m.read ? 'Mark unread' : 'Mark read', onClick: () => toggleRead(m) },
+        { label: 'Reply by email', onClick: () => { window.location.href = `mailto:${m.email}` } },
+        { label: 'Delete', danger: true, onClick: () => remove(m) },
+      ]}
+    />
+  )
 
   const fmt = (ts) => {
     if (!ts) return '-'
@@ -80,7 +92,7 @@ export default function MessagesSection({ onUnread }) {
           <div className={cx(styles.inbox, selected && styles.inboxReading)}>
             <div className={styles.inboxList} role="list" aria-label="Messages">
               {displayed.map((m, i) => (
-                <div key={m.id} role="listitem">
+                <div key={m.id} role="listitem" className={styles.msgItem}>
                   <button
                     type="button"
                     className={cx(styles.msgRow, !m.read && styles.msgUnread, expanded === m.id && styles.msgRowActive)}
@@ -102,6 +114,7 @@ export default function MessagesSection({ onUnread }) {
                       <span className={styles.msgSnippet}>{m.message}</span>
                     </span>
                   </button>
+                  {menuFor(m)}
                 </div>
               ))}
             </div>
@@ -111,7 +124,10 @@ export default function MessagesSection({ onUnread }) {
                 <>
                   <Button size="sm" magnetic={false} className={cx(styles.paneBack, styles.noNudge)} onClick={() => setExpanded(null)} icon={<ArrowLeft size={14} />}>Back</Button>
                   <header className={styles.paneHead}>
-                    <h2 className={styles.paneSubject}>{selected.subject || `Message from ${selected.name}`}</h2>
+                    <div className={styles.paneTitleRow}>
+                      <h2 className={styles.paneSubject}>{selected.subject || `Message from ${selected.name}`}</h2>
+                      {menuFor(selected)}
+                    </div>
                     <div className={styles.paneFrom}>
                       <span className={cx(styles.msgAvatar, !selected.read && styles.msgUnread)} aria-hidden="true">{initial(selected.name)}</span>
                       <span className={styles.paneWho}>
@@ -121,13 +137,6 @@ export default function MessagesSection({ onUnread }) {
                       <span className={styles.paneDate}>{fmt(selected.createdAt)}</span>
                     </div>
                   </header>
-                  <div className={styles.paneActions}>
-                    <Button variant="accent" size="sm" magnetic={false} href={`mailto:${selected.email}`} icon={<Mail size={14} />}>Reply by email</Button>
-                    <Button size="sm" magnetic={false} className={styles.noNudge} onClick={() => toggleRead(selected)} icon={selected.read ? <IconEyeOff size={14} /> : <IconEye size={14} />}>
-                      {selected.read ? 'Mark unread' : 'Mark read'}
-                    </Button>
-                    <Button size="sm" magnetic={false} className={cx(styles.danger, styles.noNudge)} onClick={() => remove(selected)} icon={<IconTrash size={14} />}>Delete</Button>
-                  </div>
                   <p className={styles.paneText}>{selected.message}</p>
                 </>
               ) : (

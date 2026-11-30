@@ -121,6 +121,24 @@
 .iconBtn:hover { border-color: var(--accent); background: var(--accent-dim); }
 .iconBtn:active { transform: scale(0.92); }
 
+/* Only a signed-in admin ever sees this. */
+.adminChip {
+  height: 44px;
+  display: inline-flex;
+  align-items: center;
+  padding: 0 var(--sp-4);
+  border: 1px solid var(--rule);
+  border-radius: var(--r-full);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  white-space: nowrap;
+  text-decoration: none;
+  transition: border-color 300ms, background-color 300ms;
+}
+.onScrim .adminChip { border-color: rgba(244, 244, 244, 0.25); }
+.onLight .adminChip { border-color: rgba(18, 18, 18, 0.25); }
+.adminChip:hover { border-color: var(--accent); background: var(--accent-dim); }
+
 .iconSwap { display: grid; }
 .iconSwap > svg { grid-area: 1 / 1; transition: transform 700ms var(--ease-out-expo), opacity 400ms; }
 .iconSwap[data-theme-icon='dark'] > svg:last-child { transform: rotate(90deg) scale(0.4); opacity: 0; }
@@ -247,6 +265,7 @@
 @media (max-width: 420px) {
   .menuWord { display: none; }
   .menuBtn { padding: 0 6px; }
+  .adminChip { padding: 0 var(--sp-3); }
 }
 
 /* Bar contents line up with the page column. */
